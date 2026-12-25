@@ -241,7 +241,7 @@ macro "OrgaQC 2D Spheroid Analyze" {
         sumEqDiam += eqDiamUm;
         sumCirc += circ;
 
-        objCsv += csvEscape(baseName) + "," +
+        objCsv = objCsv + csvEscape(baseName) + "," +
                   csvEscape(selectedSliceLabel) + "," +
                   (i + 1) + "," +
                   d2s(areaUm2, 2) + "," +
@@ -278,7 +278,7 @@ macro "OrgaQC 2D Spheroid Analyze" {
     }
 
     summaryCsv = "fov_id,source_type,slice_count,selected_slice,focus_score,object_count,total_area_um2,mean_area_um2,mean_equivalent_diameter_um,total_estimated_volume_um3,mean_circularity,um_per_pixel,threshold_method,ruo_notice\n";
-    summaryCsv += csvEscape(baseName) + "," +
+    summaryCsv = summaryCsv + csvEscape(baseName) + "," +
                   sourceType + "," +
                   totalSlices + "," +
                   csvEscape(selectedSliceLabel) + "," +

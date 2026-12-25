@@ -109,8 +109,8 @@ macro "OrgaQC 2D Batch Folder" {
                 res = processScatteredStack(fovName, slicePaths, fallbackUmPerPx, forceUmPerPx, thresholdMethod, rollingBall, blurSigma, minAreaUm2, maxAreaUm2, minCirc, useWatershed, excludeEdges, saveOverlays, overlayDir);
                 sepIdx = indexOf(res, ROW_SPLIT_TOKEN);
                 if (sepIdx >= 0) {
-                    allSumRows += substring(res, 0, sepIdx);
-                    allObjRows += substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
+                    allSumRows = allSumRows + substring(res, 0, sepIdx);
+                    allObjRows = allObjRows + substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
                 }
                 processedFovs++;
             }
@@ -132,15 +132,16 @@ macro "OrgaQC 2D Batch Folder" {
                 gKey = groupKeys[g];
                 gPaths = newArray(0);
                 for (i = 0; i < topImages.length; i++) {
-                    if (extractZGroupKey(topImages[i]) == gKey) {
+                    curKey = extractZGroupKey(topImages[i]);
+                    if (curKey == gKey) {
                         gPaths = Array.concat(gPaths, inputDir + topImages[i]);
                     }
                 }
                 res = processScatteredStack(gKey, gPaths, fallbackUmPerPx, forceUmPerPx, thresholdMethod, rollingBall, blurSigma, minAreaUm2, maxAreaUm2, minCirc, useWatershed, excludeEdges, saveOverlays, overlayDir);
                 sepIdx = indexOf(res, ROW_SPLIT_TOKEN);
                 if (sepIdx >= 0) {
-                    allSumRows += substring(res, 0, sepIdx);
-                    allObjRows += substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
+                    allSumRows = allSumRows + substring(res, 0, sepIdx);
+                    allObjRows = allObjRows + substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
                 }
                 processedFovs++;
             }
@@ -152,8 +153,8 @@ macro "OrgaQC 2D Batch Folder" {
                 res = processScatteredStack(fovName, singleArr, fallbackUmPerPx, forceUmPerPx, thresholdMethod, rollingBall, blurSigma, minAreaUm2, maxAreaUm2, minCirc, useWatershed, excludeEdges, saveOverlays, overlayDir);
                 sepIdx = indexOf(res, ROW_SPLIT_TOKEN);
                 if (sepIdx >= 0) {
-                    allSumRows += substring(res, 0, sepIdx);
-                    allObjRows += substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
+                    allSumRows = allSumRows + substring(res, 0, sepIdx);
+                    allObjRows = allObjRows + substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
                 }
                 processedFovs++;
             }
@@ -325,7 +326,7 @@ function processScatteredStack(fovName, slicePaths, fallbackUmPerPx, forceUmPerP
         sumEqDiam += eqDiamUm;
         sumCirc += circ;
 
-        objRows += csvEscape(fovName) + "," +
+        objRows = objRows + csvEscape(fovName) + "," +
                    csvEscape(bestSliceName) + "," +
                    (i + 1) + "," +
                    d2s(areaUm2, 2) + "," +
@@ -356,7 +357,7 @@ function processScatteredStack(fovName, slicePaths, fallbackUmPerPx, forceUmPerP
         meanCirc = sumCirc / nObj;
     }
 
-    sumRow = csvEscape(fovName) + "," +
+    sumRow = "" + csvEscape(fovName) + "," +
              sourceType + "," +
              sliceCount + "," +
              csvEscape(bestSliceName) + "," +
@@ -442,7 +443,10 @@ function isSupportedImage(filename) {
     if (endsWith(low, "_qc_overlay.png")) {
         return false;
     }
-    return endsWith(low, ".tif") || endsWith(low, ".tiff") || endsWith(low, ".png") || endsWith(low, ".jpg") || endsWith(low, ".jpeg");
+    if (endsWith(low, ".tif") || endsWith(low, ".tiff") || endsWith(low, ".png") || endsWith(low, ".jpg") || endsWith(low, ".jpeg")) {
+        return true;
+    }
+    return false;
 }
 
 function hasZSliceNaming(files) {
@@ -452,7 +456,10 @@ function hasZSliceNaming(files) {
             zMatches++;
         }
     }
-    return zMatches >= 2;
+    if (zMatches >= 2) {
+        return true;
+    }
+    return false;
 }
 
 function extractZGroupKey(filename) {

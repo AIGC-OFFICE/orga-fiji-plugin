@@ -27,14 +27,11 @@
 
 ## 2-Step Installation (10 Seconds)
 
-### Option 1 — Install into Fiji Menu Bar (Recommended)
-
 1. **Download & unzip** [`OrgaQC-Fiji-Plugin.zip`](https://github.com/AIGC-OFFICE/orga-fiji-plugin/releases/latest/download/OrgaQC-Fiji-Plugin.zip).
-2. **Drop the `OrgaQC/` folder** into your Fiji `plugins/` directory:
+2. **Drop the `OrgaQC/` folder** into your Fiji `plugins/` directory, then **restart Fiji** (or click `Help > Refresh Menus`):
    - **Windows**: `Fiji.app\plugins\OrgaQC\`
    - **macOS**: Right-click `Fiji.app` → *Show Package Contents* → `plugins/OrgaQC/`
    - **Linux**: `Fiji.app/plugins/OrgaQC/`
-3. **Restart Fiji** (or click `Help > Refresh Menus`).
 
 You now have **`Plugins > OrgaQC`** directly in Fiji's menu bar:
 - **`Plugins > OrgaQC > OrgaQC 2D Spheroid Analyze`** — Analyze a single brightfield image or multi-slice TIFF stack.
@@ -48,9 +45,9 @@ You now have **`Plugins > OrgaQC`** directly in Fiji's menu bar:
 
 Running either command produces calibrated physical measurements and visual QC verification files automatically:
 
-- **`*_objects.csv`** — 20-column per-object morphology table (`area_um2`, `equivalent_diameter_um`, `estimated_volume_um3`, `circularity`, `solidity`, `feret_diameter_um`, `mean_optical_density`, and more).
-- **`*_summary.csv`** — Per-FOV count, mean diameter, total area, focus sharpness score, and selected focal plane.
-- **`*_qc_overlay.png`** — Brightfield image overlaid with numbered `#FF6B35` contours for rapid visual sign-off.
+- **`*_objects.csv`** *(batch: `objects_metrics.csv`)* — 20-column per-object morphology table (`area_um2`, `equivalent_diameter_um`, `estimated_volume_um3`, `circularity`, `solidity`, `feret_diameter_um`, `mean_optical_density`, and more).
+- **`*_summary.csv`** *(batch: `summary_fov_metrics.csv`)* — Per-FOV count, mean diameter, total area, focus sharpness score, and selected focal plane.
+- **`*_qc_overlay.png`** *(batch: `qc_overlays/*_qc_overlay.png`)* — Brightfield image overlaid with numbered `#FF6B35` contours for rapid visual sign-off.
 
 | `object_id` | `area_um2` (µm²) | `equivalent_diameter_um` (µm) | `estimated_volume_um3` (µm³) | `circularity` | `mean_optical_density` |
 | :---: | :---: | :---: | :---: | :---: | :---: |

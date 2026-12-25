@@ -27,14 +27,11 @@
 
 ## 2 步极速安装（10 秒完成）
 
-### 方式一：拖入 Fiji 菜单栏永久使用（推荐）
-
 1. **下载并解压** [`OrgaQC-Fiji-Plugin.zip`](https://github.com/AIGC-OFFICE/orga-fiji-plugin/releases/latest/download/OrgaQC-Fiji-Plugin.zip)。
-2. **将 `OrgaQC/` 整个文件夹** 拖入 Fiji 的 `plugins/` 目录：
+2. **将 `OrgaQC/` 整个文件夹** 拖入 Fiji 的 `plugins/` 目录，随后**重启 Fiji**（或在顶部菜单点击 `Help > Refresh Menus`）：
    - **Windows**：`Fiji.app\plugins\OrgaQC\`
    - **macOS**：右键 `Fiji.app` → *显示包内容* → `plugins/OrgaQC/`
    - **Linux**：`Fiji.app/plugins/OrgaQC/`
-3. **重启 Fiji**（或在顶部菜单点击 `Help > Refresh Menus`）。
 
 完成后，顶部菜单栏会自动出现 **`Plugins > OrgaQC`**，直接点击运行：
 - **`Plugins > OrgaQC > OrgaQC 2D Spheroid Analyze`** — 单张 2D 明场图或多帧 TIFF Z-stack 定量分析。
@@ -48,9 +45,9 @@
 
 运行后自动在输出目录生成三类可直接用于统计分析与目视复核的文件：
 
-- **`*_objects.csv`** — 20 列单目标形态学明细表（面积、等效直径、球体估算体积、圆度、实心度、Feret 直径、平均灰度、光学密度近似值等）。
-- **`*_summary.csv`** — 视野汇总表（目标总数、平均等效直径、总面积、清晰度评分与所选焦面）。
-- **`*_qc_overlay.png`** — 原图叠加 `#FF6B35` 轮廓与目标编号，方便快速核查分割质量。
+- **`*_objects.csv`**（批处理为 `objects_metrics.csv`）— 20 列单目标形态学明细表（面积、等效直径、球体估算体积、圆度、实心度、Feret 直径、平均灰度、光学密度近似值等）。
+- **`*_summary.csv`**（批处理为 `summary_fov_metrics.csv`）— 视野汇总表（目标总数、平均等效直径、总面积、清晰度评分与所选焦面）。
+- **`*_qc_overlay.png`**（批处理位于 `qc_overlays/`）— 原图叠加 `#FF6B35` 轮廓与目标编号，方便快速核查分割质量。
 
 | `object_id` | `area_um2` (µm²) | `equivalent_diameter_um` (µm) | `estimated_volume_um3` (µm³) | `circularity` | `mean_optical_density` |
 | :---: | :---: | :---: | :---: | :---: | :---: |
