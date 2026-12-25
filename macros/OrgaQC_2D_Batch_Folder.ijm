@@ -17,6 +17,7 @@
 // =============================================================================
 
 var RUO_NOTICE = "Research Use Only (RUO): Objective physical morphology parameters only; not intended for medical or patient care decisions.";
+var ROW_SPLIT_TOKEN = "\t<<ORGAQC_ROW_SPLIT>>\t";
 
 macro "OrgaQC 2D Batch Folder" {
     inputDir = getDirectory("Choose Input Folder (2D Brightfield Images or Scattered Z-Stack Subfolders)");
@@ -100,16 +101,16 @@ macro "OrgaQC 2D Batch Folder" {
             Array.sort(subFiles);
             slicePaths = newArray(0);
             for (k = 0; k < subFiles.length; k++) {
-                if (!endsWith(subFiles[k], "/") && isSupportedImage(subFiles[k])) {
+                if (!endsWith(subFiles[k], "/") && !endsWith(subFiles[k], File.separator) && isSupportedImage(subFiles[k])) {
                     slicePaths = Array.concat(slicePaths, subPath + subFiles[k]);
                 }
             }
             if (slicePaths.length > 0) {
                 res = processScatteredStack(fovName, slicePaths, fallbackUmPerPx, forceUmPerPx, thresholdMethod, rollingBall, blurSigma, minAreaUm2, maxAreaUm2, minCirc, useWatershed, excludeEdges, saveOverlays, overlayDir);
-                parts = split(res, "\t<<SPLIT>>\t");
-                if (parts.length >= 2) {
-                    allSumRows += parts[0];
-                    allObjRows += parts[1];
+                sepIdx = indexOf(res, ROW_SPLIT_TOKEN);
+                if (sepIdx >= 0) {
+                    allSumRows += substring(res, 0, sepIdx);
+                    allObjRows += substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
                 }
                 processedFovs++;
             }
@@ -136,10 +137,10 @@ macro "OrgaQC 2D Batch Folder" {
                     }
                 }
                 res = processScatteredStack(gKey, gPaths, fallbackUmPerPx, forceUmPerPx, thresholdMethod, rollingBall, blurSigma, minAreaUm2, maxAreaUm2, minCirc, useWatershed, excludeEdges, saveOverlays, overlayDir);
-                parts = split(res, "\t<<SPLIT>>\t");
-                if (parts.length >= 2) {
-                    allSumRows += parts[0];
-                    allObjRows += parts[1];
+                sepIdx = indexOf(res, ROW_SPLIT_TOKEN);
+                if (sepIdx >= 0) {
+                    allSumRows += substring(res, 0, sepIdx);
+                    allObjRows += substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
                 }
                 processedFovs++;
             }
@@ -149,10 +150,10 @@ macro "OrgaQC 2D Batch Folder" {
                 fovName = stripExtension(topImages[i]);
                 singleArr = newArray(imgPath);
                 res = processScatteredStack(fovName, singleArr, fallbackUmPerPx, forceUmPerPx, thresholdMethod, rollingBall, blurSigma, minAreaUm2, maxAreaUm2, minCirc, useWatershed, excludeEdges, saveOverlays, overlayDir);
-                parts = split(res, "\t<<SPLIT>>\t");
-                if (parts.length >= 2) {
-                    allSumRows += parts[0];
-                    allObjRows += parts[1];
+                sepIdx = indexOf(res, ROW_SPLIT_TOKEN);
+                if (sepIdx >= 0) {
+                    allSumRows += substring(res, 0, sepIdx);
+                    allObjRows += substring(res, sepIdx + lengthOf(ROW_SPLIT_TOKEN));
                 }
                 processedFovs++;
             }
@@ -244,10 +245,14 @@ function processScatteredStack(fovName, slicePaths, fallbackUmPerPx, forceUmPerP
     umPerPx = fallbackUmPerPx;
     if (!forceUmPerPx && pw > 0) {
         unitLower = toLowerCase(unit);
-        if (unitLower == "um" || unitLower == "micron" || unitLower == "microns" || (indexOf(unitLower, "m") >= 0 && unitLower != "mm" && unitLower != "cm" && unitLower != "pixels" && unitLower != "pixel")) {
+        microSign = fromCharCode(181) + "m";
+        greekMu = fromCharCode(956) + "m";
+        if (unitLower == "um" || unitLower == "micron" || unitLower == "microns" || unitLower == microSign || unitLower == greekMu) {
             umPerPx = pw;
         } else if (unitLower == "mm") {
             umPerPx = pw * 1000.0;
+        } else if (unitLower == "nm") {
+            umPerPx = pw / 1000.0;
         }
     }
 
@@ -395,7 +400,7 @@ function processScatteredStack(fovName, slicePaths, fallbackUmPerPx, forceUmPerP
     selectImage(workId);
     close();
 
-    return sumRow + "\t<<SPLIT>>\t" + objRows;
+    return sumRow + ROW_SPLIT_TOKEN + objRows;
 }
 
 function computeSliceFocusScore(imgId) {

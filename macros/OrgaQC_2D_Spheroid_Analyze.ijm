@@ -44,11 +44,16 @@ macro "OrgaQC 2D Spheroid Analyze" {
     detectedUmPerPx = 1.0;
     hasEmbeddedScale = false;
     unitLower = toLowerCase(unit);
-    if (pw > 0 && (unitLower == "um" || unitLower == "micron" || unitLower == "microns" || (indexOf(unitLower, "m") >= 0 && unitLower != "mm" && unitLower != "cm" && unitLower != "pixels" && unitLower != "pixel"))) {
+    microSign = fromCharCode(181) + "m";
+    greekMu = fromCharCode(956) + "m";
+    if (pw > 0 && (unitLower == "um" || unitLower == "micron" || unitLower == "microns" || unitLower == microSign || unitLower == greekMu)) {
         detectedUmPerPx = pw;
         hasEmbeddedScale = true;
     } else if (pw > 0 && unitLower == "mm") {
         detectedUmPerPx = pw * 1000.0;
+        hasEmbeddedScale = true;
+    } else if (pw > 0 && unitLower == "nm") {
+        detectedUmPerPx = pw / 1000.0;
         hasEmbeddedScale = true;
     }
 

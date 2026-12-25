@@ -38,10 +38,11 @@ import csv
 import math
 import os
 import re
+import sys
 
 from java.awt import Color, Font
 
-from ij import IJ, ImagePlus
+from ij import IJ, ImagePlus, Prefs
 from ij.measure import Calibration, Measurements, ResultsTable
 from ij.plugin.filter import ParticleAnalyzer
 from ij.plugin.frame import RoiManager
@@ -82,6 +83,8 @@ def resolve_um_per_px(imp, fallback, force_fallback):
             return float(cal.pixelWidth)
         if unit == "mm":
             return float(cal.pixelWidth) * 1000.0
+        if unit == "nm":
+            return float(cal.pixelWidth) / 1000.0
     return float(fallback)
 
 
@@ -189,12 +192,17 @@ def analyze_fov(fov_id, file_paths, cfg, overlay_dir):
     if cfg["blur_sigma"] > 0:
         IJ.run(mask_imp, "Gaussian Blur...", "sigma=%.3f" % cfg["blur_sigma"])
 
-    IJ.setAutoThreshold(mask_imp, cfg["threshold_method"])
-    IJ.run(mask_imp, "Convert to Mask", "")
-    IJ.run(mask_imp, "Fill Holes", "")
-    IJ.run(mask_imp, "Open", "")
-    if cfg["use_watershed"]:
-        IJ.run(mask_imp, "Watershed", "")
+    prev_black_bg = Prefs.blackBackground
+    Prefs.blackBackground = True
+    try:
+        IJ.setAutoThreshold(mask_imp, cfg["threshold_method"])
+        IJ.run(mask_imp, "Convert to Mask", "")
+        IJ.run(mask_imp, "Fill Holes", "")
+        IJ.run(mask_imp, "Open", "")
+        if cfg["use_watershed"]:
+            IJ.run(mask_imp, "Watershed", "")
+    finally:
+        Prefs.blackBackground = prev_black_bg
 
     rt = ResultsTable()
     rm = RoiManager(False)
@@ -363,11 +371,17 @@ def discover_fov_groups(in_path):
 
 
 def write_csv(filepath, fieldnames, rows):
-    with open(filepath, "w") as fh:
+    if sys.version_info[0] < 3:
+        fh = open(filepath, "wb")
+    else:
+        fh = open(filepath, "w", encoding="utf-8", newline="")
+    try:
         writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         for row in rows:
             writer.writerow(row)
+    finally:
+        fh.close()
 
 
 def run_batch():
@@ -392,6 +406,9 @@ def run_batch():
         "exclude_edges": bool(exclude_edges),
         "save_overlays": bool(save_overlays),
     }
+
+    if cfg["fallback_um_per_px"] <= 0:
+        raise ValueError("Invalid parameter: fallback_um_per_px must be > 0.")
 
     groups = discover_fov_groups(in_path)
     summary_rows = []
