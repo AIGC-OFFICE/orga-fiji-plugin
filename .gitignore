@@ -1,0 +1,17 @@
+# Output artifacts from local macro/script runs
+output/
+results/
+*_qc_overlay.png
+*_objects.csv
+*_summary.csv
+
+# Python / Jython bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
